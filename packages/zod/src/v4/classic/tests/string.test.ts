@@ -625,6 +625,15 @@ test("emoji validations", () => {
 
   emoji.parse("1\u{FE0F}\u{20E3}"); // keycap sequences stay valid
   emoji.parse("#\u{FE0F}\u{20E3}");
+  emoji.parse("*\u{20E3}");
+  emoji.parse("\u{1F600}1\u{FE0F}\u{20E3}");
+
+  // digits, "#" and "*" are only valid inside a keycap sequence, and the enclosing keycap needs one of them as its base
+  expect(() => emoji.parse("1234567890\u{1F600}")).toThrow();
+  expect(() => emoji.parse("#*0123456789\u{1F600}")).toThrow();
+  expect(() => emoji.parse("\u{20E3}")).toThrow();
+  expect(() => emoji.parse("123\u{20E3}456")).toThrow();
+  expect(() => emoji.parse("\u{1F600}\u{20E3}")).toThrow();
 
   // `\p{Emoji_Component}` alone covers ASCII digits, "#", "*", ZWJ, variation selectors and skin tone modifiers; none is an emoji without a base, so a component-only string is not one either
   expect(() => emoji.parse("123")).toThrow();
